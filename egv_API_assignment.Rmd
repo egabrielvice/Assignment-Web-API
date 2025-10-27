@@ -1,0 +1,49 @@
+---
+title: "New York Times API Assignment"
+author: "Escarlet Gabriel Vicente"
+date: "2025-10-26"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+```
+
+## 1. Introduction
+
+For this assignment, I used the New York Times Most Popular API, which provides data on the most viewed, shared, and emailed articles on NYTimes.com. This API allows access to trending content over different time periods (1, 7, or 30 days). In this analysis, I retrieved the most viewed articles in the past week and transformed the JSON data into an R DataFrame for analysis.
+
+## 2. Load Libraries
+```{r}
+library(httr)
+library(jsonlite)
+library(dplyr)
+```
+
+## 3. Set Up API Connection
+```{r api_key}
+api_key <- "c96obdM8JuqLC6Avv0xQc4hR0YHGQhzL"
+url <- paste0("https://api.nytimes.com/svc/mostpopular/v2/emailed/7.json?api-key=", api_key)
+response <- GET(url)
+status_code(response)
+```
+
+## 4. Parse JSON
+```{r parsing}
+data_json <- content(response, "text")
+data_list <- fromJSON(data_json, flatten = TRUE)
+names(data_list)
+```
+
+## 5. Transform to DataFrame
+```{r transformation}
+mailed_df <- data_list$results %>%
+  select(title, byline, section, published_date, url)
+
+head(mailed_df)
+```
+
+## 6. Conclusion
+Using the New York Times Most Popular API, I successfully retrieved data on the most emailed articles from the past seven days. By connecting to the API through R, I was able to extract and organize JSON data into a clean DataFrame containing each article’s title, author, section, date, and link.
+
+Through the New York Times Most Popular API, I explored which articles gained the most attention over the past week. Most top-emailed pieces were from the Opinion and Health sections, highlighting trending readers interests. 
